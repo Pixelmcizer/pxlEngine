@@ -118,17 +118,23 @@ public:
         }
         break;
       case State::TagOpen:
-        if (c == '/') {
+        if (c == '/') { // if it end
           state = State::EndTagOpen;
-        } else if (c == '!') {
+        } else if (c == '!') { // only for DOCTYPE
           state = State::MarkupDeclarationOpen;
         } else if (std::isalpha(c)) {
-          current_token = Token{};
+          current_token = Token{}; // if a character , and not a whitespace then
+                                   // take it as a token in a temp
           current_token.type = TokenType::StartTag;
           state = State::TagName;
+          // after seeing  a character after < then
+          // and  Token is a StartTag then convert this
+          // one as a TagName and reconsume so we can
+          // also get that chr
           cursor.reconsume(); // Reconsume so TagName gets the first letter!
         } else {
-          // Error recovery: treat '<' as plain text
+          // if used in a anormal txt then don't consider it as a token and
+          // count it as a Data
           emit_character('<');
           cursor.reconsume();
           state = State::Data;
