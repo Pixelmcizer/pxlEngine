@@ -7,8 +7,8 @@ fmt.print("Hello Guys we are gonna use go");
 
 > flow of engine
 
-- [ ] Tokenizer (lexical parser)
-- [ ] DOM tree creation (HTML parser)
+- [x] Tokenizer (lexical parser)
+- [x] DOM tree creation (HTML parser)
 - [ ] Script executioner with async func
 - [ ] CSS tokenizer
 - [ ] CSS parser (CSSOM)
