@@ -96,10 +96,14 @@ private:
   }
   // Push a single text character
   void emit_character(char c) {
-    Token t;
-    t.type = TokenType::Character;
-    t.data = std::string(1, c);
-    tokens.push_back(t);
+    if (!tokens.empty() && tokens.back().type == TokenType::Character) {
+      tokens.back().data += c; // Append to existing token!
+    } else {
+      Token t;
+      t.type = TokenType::Character;
+      t.data = std::string(1, c);
+      tokens.push_back(t);
+    }
   }
 
 public:

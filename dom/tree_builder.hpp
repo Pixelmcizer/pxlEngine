@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../cssdom/cssparser.hpp"
 #include "../tokenizer/token.hpp"
 #include "node.hpp"
 #include <iostream>
@@ -37,6 +38,16 @@ public:
                                            // token to element node
         element->data = token.data;
         element->attributes = token.attributes;
+
+        if (element->has_attribute("style")) {
+          std::string inline_css =
+              "* { " + element->get_attribute("style") + " }";
+          CSSparser css_parser(inline_css);
+          StyleSheet sheet = css_parser.parse();
+          if (!sheet.styles.empty()) {
+            element->styles = sheet.styles[0].property;
+          }
+        }
 
         // Append to the current open element (top of stack)
         if (!stack.empty()) {
@@ -122,6 +133,13 @@ public:
         }
       }
       std::cout << ">\n";
+      if (!node->styles.empty()) {
+        std::cout << indent << "  {styles:";
+        for (const auto &prop : node->styles) {
+          std::cout << " " << prop.name << ": " << prop.value << ";";
+        }
+        std::cout << "}\n";
+      }
     } else if (node->type == NodeType::Text) {
       std::cout << indent << "\"" << node->data << "\"\n";
     } else if (node->type == NodeType::Comment) {

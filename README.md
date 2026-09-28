@@ -48,6 +48,7 @@ HTML / CSS Source
   - [x] Attribute parsing (Boolean & Key-Value pairs with double quotes, single quotes, unquoted)
   - [x] Full inline CSS string preservation (`style="..."`)
   - [x] Self-closing / void elements (`<img .../>`, `<br/>`)
+  - [x] Character Coalescing (contiguous text merged into clean single tokens)
   - [x] Stream termination with `EOFToken`
 
 - [x] **DOM Tree Creation (HTML Parser)**
@@ -56,11 +57,21 @@ HTML / CSS Source
   - [x] Stack of Open Elements algorithm
   - [x] Backward-search auto-closing error recovery
   - [x] Self-closing and void tag bypassing (`img`, `br`, `hr`, `input`, `meta`, `link`)
+  - [x] Attribute helper methods (`has_attribute`, `get_attribute`)
+  - [x] Parsed CSS styles attached directly to `Node` (`node->styles`, `node->get_style`)
   - [x] Recursive DOM tree visualizer (`print_tree`)
 
-- [ ] **Tag Specialization & Attributes**
-  - [ ] Node attribute helper methods (`has_attribute`, `get_attribute`)
-  - [ ] Tag-specific branch handling (`script`, `style`, `title`, `img`)
+- [x] **CSS Pipeline (CSSOM & Inline Styling)**
+  - [x] CSS Data structures (`Property`, `Style`, `StyleSheet` in `cssdom/stylesheet.hpp`)
+  - [x] Delimiter-based CSS parser (`consume_until`, `skip_whitespace`, `trim`)
+  - [x] Selector extraction (`h1`, `.card`, `#title`)
+  - [x] Declaration block parsing (`name : value;`)
+  - [x] Inline `style="..."` auto-parsing and attachment during DOM construction
+
+- [ ] **Style Computation (The Cascade)**
+  - [ ] Selector Matcher (matching tags, `.classes`, and `#ids` to DOM nodes)
+  - [ ] Cascade priority (User-Agent defaults < Stylesheets < Inline `style="..."`)
+  - [ ] Final `ComputedStyle` resolution per node
 
 - [ ] **Script Executioner with Async & V8**
   - [ ] Detect `<script>`, `<script async>`, `<script defer>`
@@ -69,13 +80,12 @@ HTML / CSS Source
   - [ ] Synchronous parser-blocking execution
   - [ ] Deferred script execution queue
 
-- [ ] **CSS Tokenizer**
-- [ ] **CSS Parser (CSSOM)**
-- [ ] **Style Computation (The Cascade)**
 - [ ] **Render Tree Construction**
+  - [ ] Drop non-visual nodes (`<head>`, `<script>`, `<style>`, `display: none`)
 - [ ] **Layout (Reflow & Box Model)**
+  - [ ] Calculate `x, y, width, height` for every render box
 - [ ] **Layer Tree**
-- [ ] **Paint**
+- [ ] **Paint & Rasterization**
 - [ ] **Composition**
 
 ---
@@ -89,9 +99,12 @@ webbrowserengine/
 │   ├── tokenizer.hpp      # HTML5 tokenizer state machine & Cursor
 │   ├── main.cpp           # Engine test driver & runner
 │   └── example.html       # Sample HTML test page
-└── dom/
-    ├── node.hpp           # DOM Node struct & NodeType enum
-    └── tree_builder.hpp   # Stack-based Tree Construction parser
+├── dom/
+│   ├── node.hpp           # DOM Node struct & attribute helpers
+│   └── tree_builder.hpp   # Stack-based Tree Construction parser
+└── cssdom/
+    ├── stylesheet.hpp     # Property, Style, and StyleSheet structs
+    └── cssparser.hpp      # CSS lexer and rule parser
 ```
 
 ---

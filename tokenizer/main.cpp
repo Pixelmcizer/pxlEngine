@@ -1,3 +1,4 @@
+#include "../cssdom/cssparser.hpp"
 #include "../dom/tree_builder.hpp"
 #include "tokenizer.hpp"
 #include <fstream>
@@ -25,9 +26,7 @@ int main() {
   TreeBuilder builder;
   std::shared_ptr<Node> dom_root = builder.build(tokens);
 
-  std::cout << "\n================= DOM TREE =================\n\n";
   TreeBuilder::print_tree(dom_root);
-  std::cout << "\n============================================\n";
 
   return 0;
 }
