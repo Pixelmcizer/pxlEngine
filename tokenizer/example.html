@@ -1,71 +1,345 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <title>Browser Engine Demo</title>
-    </head>
-    <body style="margin: 0; background-color: #fafafa; font-family: sans-serif">
-        <header
-            class="header"
-            style="
-                background-color: #1a1a1a;
-                color: white;
-                padding: 20px;
-                text-align: center;
-            "
-        >
-            <h1 id="title" style="margin: 0; font-size: 32px; color: #4ade80">
-                Hello World
-            </h1>
-            <p
-                class="subtitle"
-                style="margin-top: 8px; color: #a1a1aa; font-size: 14px"
-            >
-                Building a browser rendering engine from scratch in C++
-            </p>
-        </header>
+  <head>
+    <meta charset="utf-8">
+    <title>Toy Web Browser Engine - Architecture Showcase</title>
+    <style>
+      body {
+        margin: 0;
+        background-color: #0f172a;
+        color: #f8fafc;
+        font-family: sans-serif;
+      }
+      .navbar {
+        background-color: #1e293b;
+        padding: 16px;
+        border-bottom: 2px solid #334155;
+      }
+      .nav-title {
+        color: #38bdf8;
+        font-size: 24px;
+        margin: 0;
+      }
+      .nav-links {
+        padding: 8px;
+      }
+      .nav-link {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-right: 12px;
+      }
+      .hero {
+        padding: 40px;
+        text-align: center;
+        background-color: #1e293b;
+      }
+      .hero-title {
+        color: #4ade80;
+        font-size: 36px;
+        margin: 0;
+      }
+      .hero-desc {
+        color: #cbd5e1;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .badge {
+        background-color: #0284c7;
+        color: #ffffff;
+        padding: 4px;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .section-heading {
+        color: #e2e8f0;
+        font-size: 26px;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 8px;
+        margin-top: 32px;
+      }
+      .card {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .card-title {
+        color: #f1f5f9;
+        font-size: 20px;
+        margin-top: 0;
+      }
+      .card-text {
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .pipeline-step {
+        background-color: #0f172a;
+        border-left: 4px solid #38bdf8;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      .step-number {
+        color: #38bdf8;
+        font-weight: bold;
+      }
+      .btn {
+        background-color: #2563eb;
+        color: #ffffff;
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+      }
+      .btn-secondary {
+        background-color: #475569;
+        color: #f8fafc;
+        padding: 10px;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .input-field {
+        background-color: #0f172a;
+        border: 1px solid #475569;
+        color: #f8fafc;
+        padding: 8px;
+        border-radius: 4px;
+      }
+      .footer {
+        background-color: #0b0f19;
+        text-align: center;
+        padding: 24px;
+        color: #64748b;
+        border-top: 1px solid #1e293b;
+      }
+      #status-box {
+        background-color: #064e3b;
+        border: 1px solid #059669;
+        color: #6ee7b7;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+      #featured-card {
+        border: 2px solid #38bdf8;
+      }
+      #cta-button {
+        background-color: #16a34a;
+        color: #ffffff;
+        padding: 12px;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    
+    <header class="navbar">
+      <h1 class="nav-title">ToyBrowserEngine</h1>
+      <div class="nav-links">
+        <span class="nav-link">Overview</span>
+        <span class="nav-link">Pipeline</span>
+        <span class="nav-link">DOM Visualizer</span>
+        <span class="nav-link">CSSOM</span>
+        <span class="nav-link">Layout Box</span>
+      </div>
+    </header>
 
-        <main
-            class="content"
-            style="padding: 24px; max-width: 800px; margin: 0 auto"
-        >
-            <div
-                class="card"
-                id="feature-card"
-                style="
-                    background: white;
-                    border: 1px solid #e4e4e7;
-                    border-radius: 8px;
-                    padding: 16px;
-                "
-            >
-                <h2 style="color: #18181b; margin-top: 0">
-                    Tokenizer Features
-                </h2>
-                <p style="color: #52525b; line-height: 1.5">
-                    This document tests tags, inline styles, attributes, text
-                    content, and self-closing elements.
-                </p>
-                <img
-                    src="engine.png"
-                    alt="Engine Logo"
-                    style="width: 80px; height: 80px; display: block"
-                />
-                <br />
-            </div>
-            <textarea></textarea>
-        </main>
+    
+    <section class="hero">
+      <span class="badge">Experimental C++17</span>
+      <h1 class="hero-title">Rendering Engine Architecture</h1>
+      <p class="hero-desc">
+        A lightweight modern C++ implementation of the Chromium web rendering pipeline.
+        Parses HTML5, builds the DOM tree, tokens and stylesheets, computes CSS cascade,
+        and constructs layout geometries from scratch.
+      </p>
+      <div style="margin-top: 16px;">
+        <button id="cta-button" class="btn">Explore Pipeline</button>
+        <button class="btn btn-secondary">Documentation</button>
+      </div>
+    </section>
 
-        <footer
-            class="footer"
-            style="
-                text-align: center;
-                padding: 16px;
-                color: #71717a;
-                border-top: 1px solid #e4e4e7;
-            "
-        >
-            <p style="margin: 0">Parsing complete!</p>
-        </footer>
-        <p></p>
-    </body>
+    
+    <main class="container">
+
+      
+      <div id="status-box">
+        <strong>Engine Status:</strong> HTML Tokenizer and DOM Tree Builder active. CSSOM parsing enabled.
+      </div>
+
+      
+      <section>
+        <h2 class="section-heading">Core Rendering Pipeline Stages</h2>
+
+        
+        <div class="card" id="featured-card">
+          <h3 class="card-title">1. HTML Tokenizer</h3>
+          <p class="card-text">
+            Implements the WHATWG HTML5 character-by-character state machine. Supports tag opening,
+            tag closing, attribute key-value pairs (unquoted, single-quoted, double-quoted),
+            DOCTYPE parsing, comment extraction, and text coalescing.
+          </p>
+          <div class="pipeline-step">
+            <span class="step-number">Input:</span> Raw HTML byte stream
+          </div>
+          <div class="pipeline-step">
+            <span class="step-number">Output:</span> Stream of structured Token objects
+          </div>
+        </div>
+
+        
+        <div class="card">
+          <h3 class="card-title">2. DOM Tree Builder</h3>
+          <p class="card-text">
+            Consumes the token stream and maintains a Stack of Open Elements. Auto-manages parent-child
+            relationships, handles self-closing tags (img, br, hr, input, meta, link), recovers from
+            unclosed tags, and constructs the unified Node hierarchy.
+          </p>
+          <div class="pipeline-step">
+            <span class="step-number">Input:</span> Vector of tokens from tokenizer
+          </div>
+          <div class="pipeline-step">
+            <span class="step-number">Output:</span> Root Document Node (#document)
+          </div>
+        </div>
+
+        
+        <div class="card">
+          <h3 class="card-title">3. CSSOM & Style Parser</h3>
+          <p class="card-text">
+            Intercepts embedded &lt;style&gt; blocks and inline style="..." attributes. Tokenizes
+            declarations into selectors and property-value pairs, stripping whitespace and building
+            a queryable stylesheet object model.
+          </p>
+          <div class="pipeline-step">
+            <span class="step-number">Input:</span> CSS text inside style tags or attributes
+          </div>
+          <div class="pipeline-step">
+            <span class="step-number">Output:</span> StyleSheet containing Rules and Properties
+          </div>
+        </div>
+
+        
+        <div class="card">
+          <h3 class="card-title">4. Style Computation & Cascade</h3>
+          <p class="card-text">
+            Matches CSS selectors (tag names, .classes, #ids) against DOM tree nodes.
+            Applies specificity rules and cascades computed properties onto individual elements.
+          </p>
+          <div class="pipeline-step">
+            <span class="step-number">Input:</span> DOM tree and parsed StyleSheet
+          </div>
+          <div class="pipeline-step">
+            <span class="step-number">Output:</span> Styled DOM nodes with resolved properties
+          </div>
+        </div>
+
+        
+        <div class="card">
+          <h3 class="card-title">5. Layout Engine (Box Model)</h3>
+          <p class="card-text">
+            Transforms the styled DOM tree into a Render Tree, filtering out non-visual elements
+            such as &lt;head&gt; and &lt;style&gt;. Computes exact pixel coordinates (x, y, width, height)
+            using standard box-model metrics (margin, border, padding, content).
+          </p>
+          <div class="pipeline-step">
+            <span class="step-number">Input:</span> Render tree with computed styles
+          </div>
+          <div class="pipeline-step">
+            <span class="step-number">Output:</span> Layout box tree with 2D geometries
+          </div>
+        </div>
+
+        
+        <div class="card">
+          <h3 class="card-title">6. Painting & Rasterization</h3>
+          <p class="card-text">
+            Traverses the layout box tree in visual order. Emits drawing commands to render
+            backgrounds, borders, text glyphs, and images to a frame buffer or canvas.
+          </p>
+          <div class="pipeline-step">
+            <span class="step-number">Input:</span> Positioned layout boxes
+          </div>
+          <div class="pipeline-step">
+            <span class="step-number">Output:</span> Rendered pixel raster buffer
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      
+      <section>
+        <h2 class="section-heading">Void Elements & Attribute Verification</h2>
+        <div class="card">
+          <p class="card-text">
+            Testing self-closing elements to verify the stack does not push void tags:
+          </p>
+          <img src="engine-logo.png" alt="Engine Logo Graphic" style="width: 64px; height: 64px; display: block;">
+          <br>
+          <hr>
+          <p class="card-text">Self-closing break tags and horizontal rules tested above.</p>
+        </div>
+      </section>
+
+      
+      <section>
+        <h2 class="section-heading">Form Input & Controls Testing</h2>
+        <div class="card">
+          <h3 class="card-title">Input Controls</h3>
+          <div class="form-group">
+            <p class="card-text">Page URL to render:</p>
+            <input class="input-field" type="text" name="url" value="https://example.com">
+          </div>
+          <div class="form-group">
+            <p class="card-text">Viewport Width (px):</p>
+            <input class="input-field" type="number" name="viewport_width" value="1024">
+          </div>
+          <div class="form-group">
+            <p class="card-text">Viewport Height (px):</p>
+            <input class="input-field" type="number" name="viewport_height" value="768">
+          </div>
+          <div style="margin-top: 12px;">
+            <button class="btn">Trigger Render</button>
+            <button class="btn btn-secondary">Clear Cache</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section>
+        <h2 class="section-heading">Architecture Specifications</h2>
+        <div class="card">
+          <h3 class="card-title">Engine Metrics</h3>
+          <p class="card-text">
+            Language Standard: Modern ISO C++17<br>
+            Parser Standard: WHATWG HTML5 compliant state machine<br>
+            DOM Model: W3C DOM Level 1 Core compatible tree<br>
+            CSSOM: Declarative rule matching and cascade engine<br>
+            Zero external dependencies for core parsing and DOM construction.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    
+    <footer class="footer" id="footer">
+      <p style="margin: 0; font-size: 14px;">
+        Toy Web Browser Rendering Engine &copy; 2026. Built from scratch for educational purposes.
+      </p>
+      <p style="margin: 8px 0 0 0; font-size: 12px; color: #475569;">
+        Pipeline: Tokenizer &rarr; DOM Parser &rarr; CSSOM &rarr; Style Cascade &rarr; Layout &rarr; Paint
+      </p>
+    </footer>
+
+    
+    
+  </body>
 </html>

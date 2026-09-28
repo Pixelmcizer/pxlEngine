@@ -1,4 +1,3 @@
-#include "../cssdom/cssparser.hpp"
 #include "../dom/tree_builder.hpp"
 #include "tokenizer.hpp"
 #include <fstream>
@@ -27,6 +26,17 @@ int main() {
   std::shared_ptr<Node> dom_root = builder.build(tokens);
 
   TreeBuilder::print_tree(dom_root);
+
+  // How to access the stylesheet in main():
+  const StyleSheet &sheet = builder.get_stylesheet();
+
+  for (const auto &style : sheet.styles) {
+    std::cout << style.selector << " {\n";
+    for (const auto &prop : style.property) {
+      std::cout << "  " << prop.name << ": " << prop.value << ";\n";
+    }
+    std::cout << "}\n\n";
+  }
 
   return 0;
 }

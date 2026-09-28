@@ -8,6 +8,54 @@
 
 enum class NodeType { Document, Element, Text, Comment };
 
+enum class Tag {
+  Unknown,
+  Html,
+  Head,
+  Body,
+  Div,
+  P,
+  H1,
+  H2,
+  // (self-closing) tags:
+  Img,
+  Br,
+  Hr,
+  Input,
+  Meta,
+  Link
+};
+
+inline Tag string_to_tag(const std::string &str) {
+  if (str == "html")
+    return Tag::Html;
+  if (str == "head")
+    return Tag::Head;
+  if (str == "body")
+    return Tag::Body;
+  if (str == "div")
+    return Tag::Div;
+  if (str == "p")
+    return Tag::P;
+  if (str == "h1")
+    return Tag::H1;
+  if (str == "h2")
+    return Tag::H2;
+  if (str == "img")
+    return Tag::Img;
+  if (str == "br")
+    return Tag::Br;
+  if (str == "hr")
+    return Tag::Hr;
+  if (str == "input")
+    return Tag::Input;
+  if (str == "meta")
+    return Tag::Meta;
+  if (str == "link")
+    return Tag::Link;
+  return Tag::Unknown; // Fallback
+}
+
 struct Node {
   NodeType type;
   std::string data;

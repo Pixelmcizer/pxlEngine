@@ -12,17 +12,33 @@ class TreeBuilder {
 private:
   std::shared_ptr<Node> document;
   std::vector<std::shared_ptr<Node>> stack;
+  bool inside_style = false;
+  std::string style_buffer = "";
+  StyleSheet stylesheet;
 
-  bool is_self_closing_element(const std::string &tag) const {
-    return tag == "img" || tag == "br" || tag == "hr" || tag == "input" ||
-           tag == "meta" || tag == "link";
+  bool is_self_closing(Tag tag) const {
+    switch (tag) {
+    case Tag::Img:
+    case Tag::Br:
+    case Tag::Hr:
+    case Tag::Input:
+    case Tag::Meta:
+    case Tag::Link:
+      return true;
+    default:
+      return false;
+    }
   }
 
 public:
   std::shared_ptr<Node> build(const std::vector<Token> &tokens) {
-
+    // make_shared is a helper that create a obj with it's pointer
     document = std::make_shared<Node>();
-    document->type = NodeType::Document;
+    document->type =
+        NodeType::Document; // document->type resamble the meaning
+                            // as the (*document).type as it refer to obj with
+                            // the pointer and not the obj it self so it doesn't
+                            // get confused and fumble
     document->data = "#document";
     stack.push_back(document);
 
@@ -49,13 +65,26 @@ public:
           }
         }
 
+        // if is <style> tag then do inside_style = true so that now the
+        // character tag consider if true then it will take everything inside
+        // the style_buffer instead of taking it as the character and convert it
+        // as a data token
+        // and when it hit the token.data as style in endtag then inside_style
+        // will be false
+
+        if (token.data == "style") {
+          inside_style = true;
+          style_buffer = "";
+        }
+
         // Append to the current open element (top of stack)
         if (!stack.empty()) {
           stack.back()->append_child(element);
         }
 
         // Only push to stack if it's NOT self-closing and NOT a void tag
-        if (!token.selfClosing && !is_self_closing_element(token.data)) {
+
+        if (!token.selfClosing && !is_self_closing(string_to_tag(token.data))) {
           stack.push_back(element);
         }
         break;
@@ -63,6 +92,14 @@ public:
 
       case TokenType::EndTag: {
         // Pop until we find the matching start tag
+        //
+        //
+        if (token.data == "style") {
+          inside_style = false;
+
+          CSSparser css_parser(style_buffer);
+          stylesheet = css_parser.parse();
+        }
         for (int i = stack.size() - 1; i > 0; --i) {
           if (stack[i]->data == token.data) {
             while (stack.size() > i) {
@@ -76,8 +113,17 @@ public:
 
       case TokenType::Character: {
         // Skip pure blank whitespace between tags for cleaner tree output
+
+        if (inside_style) {
+          style_buffer += token.data;
+          break;
+        };
+
+        // this will remain true unless a chr come and it turns it false
         bool is_all_whitespace = true;
+
         for (char ch : token.data) {
+          //
           if (!std::isspace(ch)) {
             is_all_whitespace = false;
             break;
@@ -107,6 +153,7 @@ public:
       }
 
       case TokenType::DOCTYPE:
+
       case TokenType::EOFToken:
         break;
       }
@@ -115,7 +162,8 @@ public:
     return document;
   }
 
-  // Pretty printer to visualize the tree
+  const StyleSheet &get_stylesheet() const { return stylesheet; }
+
   static void print_tree(const std::shared_ptr<Node> &node, int depth = 0) {
     if (!node)
       return;

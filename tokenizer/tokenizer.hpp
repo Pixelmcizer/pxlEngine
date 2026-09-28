@@ -301,6 +301,16 @@ public:
         }
         break;
 
+      case State::Comment:
+        if (c == '-' && cursor.starts_with_case_insensitive("->")) {
+          cursor.advance_by(2); // eat "->"
+          emit(current_token);
+          state = State::Data;
+        } else {
+          current_token.data += c;
+        }
+        break;
+
       case State::DOCTYPE:
         if (c == '>') {
           emit(current_token);

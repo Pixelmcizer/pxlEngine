@@ -93,7 +93,7 @@ HTML / CSS Source
 ## Project Structure
 
 ```text
-webbrowserengine/
+pxlengine/
 ├── tokenizer/
 │   ├── token.hpp          # Token definitions & TokenType enum
 │   ├── tokenizer.hpp      # HTML5 tokenizer state machine & Cursor
