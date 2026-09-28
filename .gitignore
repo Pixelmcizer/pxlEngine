@@ -1,0 +1,11 @@
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build artifacts & binaries
+engine
+tokenizer/engine
+*.o
+*.dSYM/
+build/
