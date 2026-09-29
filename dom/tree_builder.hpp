@@ -30,9 +30,25 @@ private:
     }
   }
 
+  std::string
+  propertiesVectorToInlineString(const std::vector<Property> &property) {
+    std::string properties;
+
+    for (size_t i = 0; i < property.size(); ++i) {
+      if (i > 0) {
+        properties += "; ";
+      }
+
+      properties += property[i].name + ":" + property[i].value;
+    }
+
+    return properties;
+  }
+
 public:
   std::shared_ptr<Node> build(const std::vector<Token> &tokens) {
-    // make_shared is a helper that create a obj with it's pointer
+    // make_shared is a helper that create a obj with it's pointer so that we
+    // can use  ->
     document = std::make_shared<Node>();
     document->type =
         NodeType::Document; // document->type resamble the meaning
@@ -64,6 +80,37 @@ public:
             element->styles = sheet.styles[0].property;
           }
         }
+
+        // this was build,
+        // // this block of code take class or id of that element and convert
+        // into
+        // // inline css for dom , i don't  know should i do this or no
+
+        // // class
+        // if (element->has_attribute("class")) {
+        //   std::string class_attr = element->get_attribute("class");
+        //   std::string expected_class = "." + class_attr;
+        //   std::string inline_css;
+        //   for (int i = 0; i < stylesheet.styles.size(); i++) {
+        //     if (stylesheet.styles[i].selector == expected_class) {
+        //       inline_css =
+        //           propertiesVectorToInlineString(stylesheet.styles[i].property);
+        //     }
+        //   }
+        // }
+
+        // // id
+        // if (element->has_attribute("id")) {
+        //   std::string class_attr = element->get_attribute("id");
+        //   std::string expected_class = "#" + class_attr;
+        //   std::string inline_css;
+        //   for (int i = 0; i < stylesheet.styles.size(); i++) {
+        //     if (stylesheet.styles[i].selector == expected_class) {
+        //       inline_css =
+        //           propertiesVectorToInlineString(stylesheet.styles[i].property);
+        //     }
+        //   }
+        // }
 
         // if is <style> tag then do inside_style = true so that now the
         // character tag consider if true then it will take everything inside

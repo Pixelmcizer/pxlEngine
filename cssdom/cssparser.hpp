@@ -53,7 +53,9 @@ private:
 
   std::string trim(const std::string &str) const {
     size_t first =
-        str.find_first_not_of(" \t\n\r"); // first one not to be a space
+        str.find_first_not_of(" \t\n\r"); // first one not to be a space, from "
+                                          //     color    :   #fff  " trim color
+                                          //     out :-{ from in the binigin
     if (first == std::string::npos) // if first is not found then return empty
       return "";
     size_t last = str.find_last_not_of(" \t\n\r"); // last one not to be a space
